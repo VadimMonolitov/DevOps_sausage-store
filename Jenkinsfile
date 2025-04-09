@@ -44,10 +44,10 @@ pipeline {
                 success {
                     script {
                         sh """
-                            curl -X POST -H 'Content-type: application/json' \\
-                            --data '{\\"chat_id\\": \\"-1002676216568\\", \\"text\\": \\"Вадим Полторака собрал приложение\\" }' \\
-                            https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage
-                        """
+                             curl -X POST -H 'Content-type: application/json' \
+                            --data '{"chat_id": "-1002676216568", "text": "Вадим Полторака собрал приложение." }' \
+                            https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage 
+                            """
                     }
                 }
             }
