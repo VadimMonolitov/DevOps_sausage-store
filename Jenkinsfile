@@ -1,27 +1,27 @@
 pipeline {
-    agent any // Выбираем Jenkins агента, на котором будет происходить сборка: нам нужен любой
+    agent any 
 
     triggers {
-        pollSCM('H/5 * * * *') // Запускать будем автоматически по крону примерно раз в 5 минут
+        pollSCM('H/5 * * * *') 
     }
 
     tools {
-        maven 'maven-3.8.1' // Для сборки бэкенда нужен Maven
-        jdk 'jdk16' // И Java Developer Kit нужной версии
-        nodejs 'node-16' // А NodeJS нужен для фронта
+        maven 'maven-3.8.1' 
+        jdk 'jdk16' 
+        nodejs 'node-16' 
     }
 
     stages {
         stage('Build & Test backend') {
             steps {
-                dir("backend") { // Переходим в папку backend
-                    sh 'mvn package' // Собираем мавеном бэкенд
+                dir("backend") { 
+                    sh 'mvn package' 
                 }
             }
 
             post {
                 success {
-                    junit 'backend/target/surefire-reports/**/*.xml' // Передадим результаты тестов в Jenkins
+                    junit 'backend/target/surefire-reports/**/*.xml' 
                 }
             }
         }
@@ -29,8 +29,8 @@ pipeline {
         stage('Build frontend') {
             steps {
                 dir("frontend") {
-                    sh 'npm install' // Для фронта сначала загрузим все сторонние зависимости
-                    sh 'npm run build' // Запустим сборку
+                    sh 'npm install' 
+                    sh 'npm run build' 
                 }
             }
         }
