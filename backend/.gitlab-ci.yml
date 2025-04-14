@@ -1,0 +1,24 @@
+  script:
+    - cd backend
+    - mvn package
+  only:
+    changes:
+      - backend/**/*
+  allow_failure: false
+
+  artifacts:
+    paths:
+      - backend/target/*.jar
+  telegram-notification-backend:
+    stage: notify
+    script:
+      - |
+      curl --request POST \
+        --url https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJ>
+        --header 'Content-Type: application/json' \
+        --data '{"chat_id": "-1002676216568", "text": "Полторака Вадим собрал b>
+  only:
+    changes:
+      - backend/**/*
+    variables:
+      - $CI_COMMIT_MESSAGE =~ /send notification/
