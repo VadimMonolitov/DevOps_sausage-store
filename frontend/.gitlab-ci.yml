@@ -26,7 +26,6 @@ telegram-notification-frontend:
   only:
     changes:
       - frontend/**/*
-    variables:
-      - $CI_COMMIT_MESSAGE =~ /send notification/
-  needs:
-    - job: build-frontend-code-job
+  variables:
+    CI_COMMIT_MESSAGE_PATTERN: "/send notification"
+
