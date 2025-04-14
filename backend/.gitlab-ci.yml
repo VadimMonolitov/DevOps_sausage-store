@@ -27,4 +27,4 @@ telegram-notification-backend:
     changes:
       - backend/**/*
   variables:
-    - if: $CI_COMMIT_MESSAGE =~ /send notification/
+    - $CI_COMMIT_MESSAGE =~ /send notification/
