@@ -1,9 +1,13 @@
 stages:
   - build
+  - test
   - notify
 
 build-backend-code-job:
   stage: build
+  cache:
+    paths:
+      - ${CI_PROJECT_DIR}/.m2/repository
   script:
     - cd backend
     - mvn package
@@ -14,6 +18,16 @@ build-backend-code-job:
   artifacts:
     paths:
       - backend/target/*.jar
+
+semgrep-sast:
+  stage: test
+  variables:
+    COMPILE: "false"
+    SAST_JAVA_VERSION: 11
+    MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
+  needs:
+    - build-backend-code-job
+
 
 telegram-notification-backend:
   stage: notify
