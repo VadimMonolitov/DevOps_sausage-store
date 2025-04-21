@@ -11,9 +11,9 @@ build-backend-code-job:
   script:
     - cd backend
     - mvn package
-  only:
-    changes:
-      - backend/**/*
+#  only:
+  #   changes:
+    #   - backend/**/*
   allow_failure: false
   artifacts:
     paths:
