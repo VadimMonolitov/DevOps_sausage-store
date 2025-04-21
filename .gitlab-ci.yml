@@ -5,4 +5,4 @@ stages:
 include:
   - 'backend/.gitlab-ci.yml'
   - 'frontend/.gitlab-ci.yml'
-  - tamplate: Security/SAST.gitlab-ci.yml
+  - template: Security/SAST.gitlab-ci.yml
