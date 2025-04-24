@@ -19,6 +19,19 @@ build-backend-code-job:
     paths:
       - backend/target/*.jar
 
+sonarqube-backend-sast:
+  stage: test
+  image: maven:3.8-openjdk-16
+  script:
+    - cd backend
+    - mvn verify sonar:sonar
+       -Dsonar.qualitygate.wait=true
+       -Dsonar.projectKey=20:14
+       -Dsonar.host.url=https://sonarqube.praktikum-services.ru
+       -Dsonar.login=backend
+  needs:
+    - build-backend-code-job
+
 semgrep-sast:
   stage: test
   variables:
