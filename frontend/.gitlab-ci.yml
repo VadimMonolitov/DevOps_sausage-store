@@ -22,10 +22,11 @@ sonarqube-frontend-sast:
     entrypoint: [""]
   script:
     - cd frontend/
-    - sonar-scanner \
-        -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT} \
-        -Dsonar.host.url=${SONARQUBE_URL} \
-        -Dsonar.login=${SONAR_LOGIN_FRONT} \
+    - >
+        sonar-scanner
+        -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT}
+        -Dsonar.host.url=${SONARQUBE_URL}
+        -Dsonar.login=${SONAR_LOGIN_FRONT}
         -Dsonar.sources=.
   needs:
     - build-frontend-code-job
