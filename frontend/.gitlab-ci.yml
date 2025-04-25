@@ -30,6 +30,7 @@ sonarqube-frontend-sast:
   needs:
     - build-frontend-code-job
 
+
 telegram-notification-frontend:
   stage: notify
   script:
