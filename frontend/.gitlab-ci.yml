@@ -23,12 +23,13 @@ sonarqube-frontend-sast:
   script:
     - cd frontend/
     - sonar-scanner \
-        -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT}
-        -Dsonar.host.url=${SONARQUBE_URL}
-        -Dsonar.login=${SONAR_LOGIN_FRONT}
+        -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT} \
+        -Dsonar.host.url=${SONARQUBE_URL} \
+        -Dsonar.login=${SONAR_LOGIN_FRONT} \
         -Dsonar.sources=.
   needs:
     - build-frontend-code-job
+
 telegram-notification-frontend:
   stage: notify
   script:
