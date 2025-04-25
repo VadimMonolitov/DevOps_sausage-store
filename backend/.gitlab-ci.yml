@@ -29,6 +29,7 @@ sonarqube-backend-sast:
        -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK}
        -Dsonar.host.url=${SONARQUBE_URL}
        -Dsonar.login=${SONAR_LOGIN_BACK}
+       -Dsonar.projectName="20_ВАДИМПОЛТОРАКА_БЭКЭНД"
   needs:
     - build-backend-code-job
 
