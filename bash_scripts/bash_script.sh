@@ -1,4 +1,5 @@
 #!/bin/bash
+
 show_help() {
   echo "Использование: script.sh [опции]"
   echo "Опции:"
@@ -21,12 +22,12 @@ show_network_interfaces() {
 
     # IPv4 адрес
     ip4=$(ip -4 addr show "$iface" 2>/dev/null | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | head -n1)
-    [[ -z "$ip4" ]] && ip4="отсутствует"
+    [ -z "$ip4" ] && ip4="отсутствует"
     echo "  IPv4: $ip4"
 
     # IPv6 адрес
     ip6=$(ip -6 addr show "$iface" 2>/dev/null | grep -oP '(?<=inet6\s)[0-9a-f:]+(?=/)' | head -n1)
-    [[ -z "$ip6" ]] && ip6="отсутствует"
+    [ -z "$ip6" ] && ip6="отсутствует"
     echo "  IPv6: $ip6"
 
     # Статистика пакетов и ошибок
@@ -46,7 +47,7 @@ show_network_interfaces() {
 
 OPTIONS=$(getopt -o "h" -l "help,host,user" -- "$@")
 
-if [[ $# -eq 0 ]]; then
+if [ "$#" -eq 0 ]; then
         show_help
         exit 0
 fi
@@ -69,7 +70,7 @@ while true; do
                         echo -e "\nСредняя загрузка системы: $(cat /proc/loadavg)"
                         echo -e "\nТекущее время в системе: $(date)"
                         echo -e "\nВремя работы системы: $(uptime -p)"
-                        echo -e "\nСетевые интерфейсы:"
+                        echo -e "\nСетеые интерфейсы:"
                         show_network_interfaces
                         echo -e "\nСписок прослушиваемых портов: "
                         netstat -tuln
