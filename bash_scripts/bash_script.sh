@@ -1,3 +1,4 @@
+#!/bin/bash
 show_help() {
   echo "Использование: script.sh [опции]"
   echo "Опции:"
@@ -68,7 +69,7 @@ while true; do
                         echo -e "\nСредняя загрузка системы: $(cat /proc/loadavg)"
                         echo -e "\nТекущее время в системе: $(date)"
                         echo -e "\nВремя работы системы: $(uptime -p)"
-                        echo -e "\nСетеые интерфейсы:"
+                        echo -e "\nСетевые интерфейсы:"
                         show_network_interfaces
                         echo -e "\nСписок прослушиваемых портов: "
                         netstat -tuln
