@@ -3,9 +3,9 @@ build-backend-code-job:
   cache:
     paths:
       - ${CI_PROJECT_DIR}/.m2/repository
-  only:
-    changes:
-      - backend/**/*
+ # only:
+   # changes:
+     # - backend/**/*
   script:
     - cd backend
     - >

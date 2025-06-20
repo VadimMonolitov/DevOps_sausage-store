@@ -4,9 +4,9 @@ build-frontend-code-job:
     - cd frontend
     - npm install
     - npm run build
-  only:
-    changes:
-      - frontend/**/*
+#  only:
+  #  changes:
+    #  - frontend/**/*
   artifacts:
     paths:
       - frontend/dist/frontend
