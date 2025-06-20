@@ -3,16 +3,18 @@ build-backend-code-job:
   cache:
     paths:
       - ${CI_PROJECT_DIR}/.m2/repository
+  only:
+    changes:
+      - backend/**/*
   script:
     - cd backend
-    - mvn package
-  only:
-     changes:
-       - backend/**/*
-  allow_failure: false
+    - >
+      mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository
+      -Dversion.application=${VERSION}
   artifacts:
     paths:
-      - backend/target/*.jar
+      - backend/target/sausage-store-${VERSION}.jar
+      - ${CI_PROJECT_DIR}/.m2/ 
 
 upload-backend-release:
   stage: release

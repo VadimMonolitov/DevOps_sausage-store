@@ -2,8 +2,13 @@ stages:
   - build
   - test
   - notify
-  - release 
+  - release
+
 include:
   - 'backend/.gitlab-ci.yml'
   - 'frontend/.gitlab-ci.yml'
   - template: Security/SAST.gitlab-ci.yml
+
+variables:
+  VERSION: 1.0.${CI_PIPELINE_ID}
+  MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
