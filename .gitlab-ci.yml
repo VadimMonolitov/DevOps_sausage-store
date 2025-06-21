@@ -13,7 +13,7 @@ deploy:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    -ssh ${DEV_USER}@${DEV_HOST} "id"
+    - ssh ${DEV_USER}@${DEV_HOST} "id"
 
 
 frontend:
