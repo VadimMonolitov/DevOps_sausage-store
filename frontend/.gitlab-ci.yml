@@ -1,12 +1,26 @@
+cache:
+  paths:
+    - frontend/dist/frontend
+
+variables:
+  VERSION: 1.0.${CI_PIPELINE_ID}
+
+stages:
+  - build
+  - test
+  - notify
+  - release
+
+
 build-frontend-code-job:
   stage: build
   script:
     - cd frontend
     - npm install
     - npm run build
-#  only:
-  #  changes:
-    #  - frontend/**/*
+  only:
+    changes:
+      - frontend/**/*
   artifacts:
     paths:
       - frontend/dist/frontend

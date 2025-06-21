@@ -1,11 +1,23 @@
+cache:
+  paths:
+    - ${CI_PROJECT_DIR}/.m2/repository
+
+variables:
+   VERSION: 1.0.${CI_PIPELINE_ID}
+   MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
+   JAVA_OPTS: -XX:MaxRAMPercentage=90
+
+stages:
+  - build
+  - test
+  - notify
+  - release
+
 build-backend-code-job:
   stage: build
-  cache:
-    paths:
-      - ${CI_PROJECT_DIR}/.m2/repository
- # only:
-   # changes:
-     # - backend/**/*
+  rules:
+    changes:
+      - backend/**/*
   script:
     - cd backend
     - >
@@ -18,7 +30,7 @@ build-backend-code-job:
 
 upload-backend-release:
   stage: release
-  only: 
+  rules: 
     changes:
       - backend/**/*
   needs:
