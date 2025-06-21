@@ -2,7 +2,6 @@ stages:
   - module-pipelines
   - deploy
 
-
 deploy:
   stage: deploy
   before_script:

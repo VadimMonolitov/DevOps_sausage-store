@@ -18,9 +18,9 @@ include:
   
 build-backend-code-job:
   stage: build
-  #rules:
-   # - changes:
-    #  - backend/**/*
+  rules:
+    - changes:
+      - backend/**/*
   script:
     - cd backend
     - >

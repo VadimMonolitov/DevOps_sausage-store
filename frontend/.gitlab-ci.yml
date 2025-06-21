@@ -27,9 +27,9 @@ build-frontend-code-job:
       
 upload-frontend-release:
   stage: release
-  #only:
-    #changes:
-    #- frontend/**/*
+  only:
+    changes:
+    - frontend/**/*
   needs:
     - build-frontend-code-job
   script:
