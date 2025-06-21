@@ -57,17 +57,17 @@ sonarqube-frontend-sast:
     - build-frontend-code-job
 
 
-telegram-notification-frontend:
-  stage: notify
-  script:
-    - |
-      curl --request POST \
-        --url https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage \
-        --header 'Content-Type: application/json' \
-        --data '{"chat_id": "-1002676216568", "text": "Полторака Вадим собрал frontend. Артефакт: '$CI_PROJECT_URL/-/jobs/$CI_JOB_ID/artifacts/download'"}'
-  only:
-    changes:
-      - frontend/**/*
-  variables:
-    CI_COMMIT_MESSAGE_PATTERN: "/send notification"
+# telegram-notification-frontend:
+#   stage: notify
+#   script:
+#     - |
+#       curl --request POST \
+#         --url https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage \
+#         --header 'Content-Type: application/json' \
+#         --data '{"chat_id": "-1002676216568", "text": "Полторака Вадим собрал frontend. Артефакт: '$CI_PROJECT_URL/-/jobs/$CI_JOB_ID/artifacts/download'"}'
+#   only:
+#     changes:
+#       - frontend/**/*
+#   variables:
+#     CI_COMMIT_MESSAGE_PATTERN: "/send notification"
 
