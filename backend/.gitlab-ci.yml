@@ -16,7 +16,7 @@ stages:
 build-backend-code-job:
   stage: build
   rules:
-    changes:
+    - changes:
       - backend/**/*
   script:
     - cd backend
@@ -31,7 +31,7 @@ build-backend-code-job:
 upload-backend-release:
   stage: release
   rules: 
-    changes:
+    - changes:
       - backend/**/*
   needs:
     - build-backend-code-job
