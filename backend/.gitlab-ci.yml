@@ -13,6 +13,9 @@ stages:
   - notify
   - release
 
+include:
+  - template: Security/SAST.gitlab-ci.yml
+  
 build-backend-code-job:
   stage: build
   rules:
