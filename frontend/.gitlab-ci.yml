@@ -66,5 +66,5 @@ sonarqube-frontend-sast:
 #     changes:
 #       - frontend/**/*
 #   variables:
-#     CI_COMMIT_MESSAGE_PATTERN: "/send notification"
+ #     CI_COMMIT_MESSAGE_PATTERN: "/send notification"
 
