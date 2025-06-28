@@ -8,7 +8,7 @@ User=backend
 Group=backend
 WorkingDirectory=/opt/sausage-store/bin
 
-ExecStart=/usr/bin/java -jar /opt/sausage-store/bin/sausage-store-0.0.1-SNAPSHOT.jar
+ExecStart=/usr/bin/java -jar /
 
 # Переменные окружения
 Environment="REPORT_PATH=/var/sausage-store/reports"
