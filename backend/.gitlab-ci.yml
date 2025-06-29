@@ -82,4 +82,4 @@ semgrep-sast:
 #     changes:
 #       - backend/**/*
 #   variables:
-#     CI_COMMIT_MESSAGE_PATTERN: "/send notification"
+ #     CI_COMMIT_MESSAGE_PATTERN: "/send notification"

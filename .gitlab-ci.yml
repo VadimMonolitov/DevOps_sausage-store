@@ -35,7 +35,8 @@ frontend-deploy:
       -o sausage-store-${VERSION}.tar.gz
       ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
     - scp sausage-store-${VERSION}.tar.gz ${DEV_USER}@${DEV_HOST}:/tmp/
-    - ssh ${DEV_USER}@${DEV_HOST} << EOF
+    - | 
+      ssh ${DEV_USER}@${DEV_HOST} << 'EOF'
       set -xe 
       cd /tmp
       tar -xzf sausage-store-${VERSION}.tar.gz
@@ -44,6 +45,7 @@ frontend-deploy:
       rm -f sausage-store-${VERSION}.tar.gz
       rm -rf dist
       EOF
+
 frontend:
   stage: module-pipelines
   trigger:
