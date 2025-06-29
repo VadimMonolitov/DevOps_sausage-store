@@ -8,6 +8,6 @@ curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" \
 
 sudo tar -xzf "sausage-store-${VERSION}.tar.gz"
 sudo rm -rf /var/www-data/dist/frontend/*
-sudo mv dist/* /var/www-data/dist/frontend/
+sudo mv frontend/* /var/www-data/dist/frontend/
 sudo rm -f "sausage-store-${VERSION}.tar.gz"
-sudo rm -rf dist
+sudo rm -rf frontend/
