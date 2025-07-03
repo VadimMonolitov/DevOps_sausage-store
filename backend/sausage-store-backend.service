@@ -1,0 +1,29 @@
+[Unit]
+Description=Sausage Store Backend Service
+After=network.target
+
+[Service]
+Type=simple
+User=backend
+Group=backend
+WorkingDirectory=/opt/sausage-store/bin
+
+ExecStart=/usr/bin/java -jar /opt/sausage-store/bin/sausage-store-0.0.1-SNAPSHOT.jar
+
+# Переменные окружения
+Environment="REPORT_PATH=/var/sausage-store/reports"
+Environment="LOG_PATH=/var/sausage-store/logs"
+
+# Создание и настройка директорий
+ExecStartPre=/bin/mkdir -p /var/sausage-store/reports
+ExecStartPre=/bin/mkdir -p /var/sausage-store/logs
+ExecStartPre=/bin/chown -R backend:backend /var/sausage-store
+ExecStartPre=/bin/chmod -R 775 /var/sausage-store
+
+
+Restart=always
+RestartSec=5
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target
