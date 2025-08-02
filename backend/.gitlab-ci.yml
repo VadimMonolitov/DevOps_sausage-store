@@ -21,6 +21,8 @@ build-backend-code-job:
   rules:
     - changes:
       - backend/**/*
+  variables:
+    SPRING_FLYWAY_ENABLED: "false"
   script:
     - cd backend
     - >
