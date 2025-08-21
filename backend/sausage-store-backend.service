@@ -8,7 +8,7 @@ User=backend
 Group=backend
 WorkingDirectory=/opt/sausage-store/bin
 
-ExecStart=/usr/bin/java -Djavax.net.ssl.trustStore=/home/student/YATrustStore -Djavax.net.ssl.trustStorePassword=superpass -jar /opt/sausage-store/bin/sausage-store-0.0.1-SNAPSHOT.jar
+ExecStart=/usr/bin/java -jar /opt/sausage-store/bin/sausage-store-0.0.1-SNAPSHOT.jar
 
 # Переменные окружения
 Environment="REPORT_PATH=/var/sausage-store/reports"
@@ -20,23 +20,7 @@ ExecStartPre=/bin/mkdir -p /var/sausage-store/logs
 ExecStartPre=/bin/chown -R backend:backend /var/sausage-store
 ExecStartPre=/bin/chmod -R 775 /var/sausage-store
 
-Environment=PSQL_USER="std-ext-020-14"
-Environment=PSQL_PASSWORD="Testusr1234"
-Environment=PSQL_HOST="rc1d-pfrpakilvehe5tgm.mdb.yandexcloud.net"
-Environment=PSQL_DBNAME="std-ext-020-14"
-Environment=PSQL_PORT="6432"
 
-
-Environment=SPRING_DATASOURCE_URL="jdbc:postgresql://rc1d-pfrpakilvehe5tgm.mdb.yandexcloud.net:6432/std-ext-020-14?ssl=true&sslmode=require"
-Environment=SPRING_DATASOURCE_USERNAME="std-ext-020-14"
-Environment=SPRING_DATASOURCE_PASSWORD="Testusr1234"
-
-Environment=MONGO_USER="std-ext-020-14"
-Environment=MONGO_PASSWORD="Testusr1234"
-Environment=MONGO_HOST="rs01/rc1d-mn546cseav6skkbl.mdb.yandexcloud.net:27018"
-Environment=MONGO_DATABASE="std-ext-020-14"
-
-Environment=SPRING_DATA_MONGODB_URI="mongodb://std-ext-020-14:Testusr1234@rs01/rc1d-mn546cseav6skkbl.mdb.yandexcloud.net:27018/std-ext-020-14?authSource=admin&tls=true"
 Restart=always
 RestartSec=5
 SuccessExitStatus=143
