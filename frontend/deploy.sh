@@ -10,5 +10,6 @@ sudo docker run -d --name sausage-frontend \
      --env SPRING_DATA_MONGODB_URI="${SPRING_DATA_MONGODB_URI}" \
      --network=sausage_network \
      --restart=on-failure:10 \
+     -p 80:80 \
      -v /tmp/${CI_PROJECT_DIR}/frontend/default.conf:/etc/nginx/conf.d/default.conf:ro \
      "${CI_REGISTRY_IMAGE}"/sausage-frontend:${VERSION}
