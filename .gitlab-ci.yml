@@ -16,7 +16,7 @@ backend-deploy:
     - chmod 700 ~/.ssh
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    - envsubst < ./backend/deploy.sh|ssh ${DEPLOY_USER}@${DEPLOY_HOST}
+    - envsubst < ./backend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST}
   script:
     - echo "Deploy completed" 
   environment:
@@ -35,9 +35,9 @@ frontend-deploy:
     - chmod 700 ~/.ssh
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "mkdir -p /tmp/${CI_PROJECT_DIR}/frontend/"
-    - scp ./frontend/default.conf ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${CI_PROJECT_DIR}/frontend/default.conf  
-    - envsubst < ./frontend/deploy.sh|ssh ${DEPLOY_USER}@${DEPLOY_HOST}
+    - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /tmp/${CI_PROJECT_DIR}/frontend/"
+    - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:/tmp/${CI_PROJECT_DIR}/frontend/default.conf  
+    - envsubst < ./frontend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST}
   script:
     - echo "Deploy completed" 
   environment:
