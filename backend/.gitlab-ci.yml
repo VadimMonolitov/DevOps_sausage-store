@@ -60,7 +60,7 @@ sonarqube-backend-sast:
   image: maven:3.8-openjdk-16
   script:
     - cd backend
-    - mvn verify sonar:sonar
+    - mvn verify sonar:sonar -e -X
        -Dsonar.qualitygate.wait=true
        -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK}
        -Dsonar.host.url=${SONARQUBE_URL}
