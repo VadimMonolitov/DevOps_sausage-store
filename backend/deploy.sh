@@ -1,10 +1,11 @@
 #!/bin/bash
-set -xe
-sudo cp -rf sausage-store-backend.service /etc/systemd/system/sausage-store-backend.service
-sudo rm -f /opt/sausage-store/bin/sausage-store-0.0.1-SNAPSHOT.jar||true
-#скачиваем артефакт
-curl -u ${NEXUS_REPO_USER}:${NEXUS_REPO_PASS} -o sausage-store-${VERSION}.jar ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_BACKEND_NAME}/com/yandex/practicum/devops/sausage-store/${VERSION}/sausage-store-${VERSION}.jar
-sudo cp ./sausage-store-${VERSION}.jar /opt/sausage-store/bin/sausage-store-0.0.1-SNAPSHOT.jar||true
-#запускаем java-приложение в фоне
-sudo systemctl daemon-reload
-sudo systemctl restart sausage-store-backend 
+sudo docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
+sudo docker network create -d bridge sausage_network || true
+sudo docker rm -f sausage-backend || true
+sudo docker run -d --name sausage-backend \
+     --env SPRING_DATASOURCE_URL="${POSTGRES_DATASOURCE_URL}" \
+     --env SPRING_DATASOURCE_USERNAME="${POSTGRES_DATASOURCE_USERNAME}" \
+     --env SPRING_DATASOURCE_PASSWORD="${POSTGRES_DATASOURCE_PASSWORD}" \
+     --env SPRING_DATA_MONGODB_URI="${SPRING_DATA_MONGODB_URI}" \
+     --network=sausage_network \
+     "${CI_REGISTRY_IMAGE}"/sausage-backend:${VERSION} 

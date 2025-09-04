@@ -18,14 +18,20 @@ include:
   
 build-backend-code-job:
   stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.9.0-debug
+    entrypoint: [""]
   rules:
     - changes:
       - backend/**/*
   script:
-    - cd backend
-    - >
-      mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository
-      -Dversion.application=${VERSION}
+    - echo "test"
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/backend"
+      --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA"
+      --build-arg VERSION=$VERSION
+      --cache=true
   artifacts:
     paths:
       - backend/target/sausage-store-${VERSION}.jar
@@ -33,25 +39,28 @@ build-backend-code-job:
 
 upload-backend-release:
   stage: release
+  variables:
+    GIT_STRATEGY: none
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: [ "" ]
+  cache: [ ]
   rules: 
     - changes:
       - backend/**/*
   needs:
     - build-backend-code-job
+  before_script:
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    - cd backend
-    - >
-      mvn deploy -DskipTests
-      -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository
-      -s settings.xml -Dversion.application=${VERSION}
-
+    - crane tag $CI_REGISTRY_IMAGE/sausage-backend:$CI_COMMIT_SHA $VERSION
 
 sonarqube-backend-sast:
   stage: test
   image: maven:3.8-openjdk-16
   script:
     - cd backend
-    - mvn verify sonar:sonar
+    - mvn verify sonar:sonar -e -X
        -Dsonar.qualitygate.wait=true
        -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK}
        -Dsonar.host.url=${SONARQUBE_URL}
