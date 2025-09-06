@@ -1,7 +1,7 @@
 #!/bin/bash
 set -xe
 
-until [ "$(curl -s -o /dev/null -w '%{http_code}' http://http://std-ext-020-14.praktikum-services.tech:8080)" != "000" ]; do
+until [ "$(curl -s -o /dev/null -w '%{http_code}' http://std-ext-020-14.praktikum-services.tech:8080)" != "000" ]; do
   echo "Waiting for backend to respond..."
   sleep 5
 done
