@@ -1,5 +1,13 @@
 #!/bin/bash
 set -xe
+
+until [ "$(curl -s -o /dev/null -w '%{http_code}' http://http://std-ext-020-14.praktikum-services.tech:8080)" != "000" ]; do
+  echo "Waiting for backend to respond..."
+  sleep 5
+done
+
+echo "Backend is responding, continue deploy."
+
 sudo docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
 sudo docker network create -d bridge sausage_network || true
 sudo docker rm -f sausage-frontend || true
