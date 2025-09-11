@@ -21,9 +21,9 @@ script:
     - ssh ${DEV_USER}@${DEV_HOST}
       "export "VERSION=${VERSION}";
        export "SPRING_DATASOURCE_URL=${PSQL_DATASOURCE}";
-       export "SPRING_DATASOURCE_USERNAME=${PSQL_USER}";
+       export "SPRING_DATASOURCE_USERNAME=${vault kv get -field=spring.datasource.username secret/sausage-store}";
        export "SPRING_DATASOURCE_PASSWORD=$(vault kv get -field=spring.datasource.password secret/sausage-store)";
-       export "SPRING_DATA_MONGODB_URI=${MONGO_DATA}";
+       export "SPRING_DATA_MONGODB_URI=$(vault kv get -field=sspring.data.mongodb.uri secret/sausage-store)";
       /bin/bash -s " < ./backend/deploy.sh 
 
 
