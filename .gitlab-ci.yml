@@ -18,13 +18,13 @@ deploy-backend:
     - chmod 644 ~/.ssh/known_hosts
   script:
     - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=sausage-store jwt=$CI_JOB_JWT)"
-      - ssh ${DEV_USER}@${DEV_HOST}
-        "export "VERSION=${VERSION}";
-        export "SPRING_DATASOURCE_URL=${PSQL_DATASOURCE}";
-        export "SPRING_DATASOURCE_USERNAME=$(vault kv get -field=spring.datasource.username secret/sausage-store)";
-        export "SPRING_DATASOURCE_PASSWORD=$(vault kv get -field=spring.datasource.password secret/sausage-store)";
-        export "SPRING_DATA_MONGODB_URI=$(vault kv get -field=spring.data.mongodb.uri secret/sausage-store)";
-        /bin/bash -s " < ./backend/deploy.sh 
+    - ssh ${DEV_USER}@${DEV_HOST}
+      "export "VERSION=${VERSION}";
+      export "SPRING_DATASOURCE_URL=${PSQL_DATASOURCE}";
+      export "SPRING_DATASOURCE_USERNAME=$(vault kv get -field=spring.datasource.username secret/sausage-store)";
+      export "SPRING_DATASOURCE_PASSWORD=$(vault kv get -field=spring.datasource.password secret/sausage-store)";
+      export "SPRING_DATA_MONGODB_URI=$(vault kv get -field=spring.data.mongodb.uri secret/sausage-store)";
+      /bin/bash -s " < ./backend/deploy.sh 
 
 
 
