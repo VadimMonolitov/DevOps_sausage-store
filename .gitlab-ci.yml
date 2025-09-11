@@ -24,7 +24,6 @@ deploy-backend:
        export "SPRING_DATASOURCE_USERNAME=${PSQL_USER}";
        export "SPRING_DATASOURCE_PASSWORD=$(vault kv get -field=spring.datasource.password secret/sausage-store)";
        export "SPRING_DATA_MONGODB_URI=${MONGO_DATA}";
-       export "SPRING_CLOUD_VAULT_ENABLED=false";
       /bin/bash -s " < ./backend/deploy.sh 
 
 frontend-deploy:
