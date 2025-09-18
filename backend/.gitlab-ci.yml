@@ -32,10 +32,6 @@ build-backend-code-job:
       --destination "${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA"
       --build-arg VERSION=$VERSION
       --cache=true
-  artifacts:
-    paths:
-      - backend/target/sausage-store-${VERSION}.jar
-      - ${CI_PROJECT_DIR}/.m2/ 
 
 upload-backend-release:
   stage: release
