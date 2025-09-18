@@ -18,7 +18,7 @@ deploy:
     - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /home/${DEV_USER}/app"
   script:
     - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /home/${DEV_USER}/app"
-    - scp ./docker-compose.yml ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/app/
+    - scp ./docker-compose.yml ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/app/docker-compose.yml
     - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}"
     - docker context use remote
     - docker compose -f /home/${DEV_USER}/app/docker-compose.yml pull
