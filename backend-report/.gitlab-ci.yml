@@ -27,6 +27,23 @@ build-backend-report-code-job:
       --build-arg VERSION=$VERSION
       --cache=true
 
+sonarqube-backend-sast:
+  stage: test
+  image: 
+    name: sonarsource/sonar-scanner-cli:latest
+    entrypoint: [""]
+  script:
+    - cd backend-report
+    - >
+        sonar-scanner
+        -Dsonar.qualitygate.wait=true
+        -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK_REPORT}
+        -Dsonar.host.url=${SONARQUBE_URL}
+        -Dsonar.login=${SONAR_LOGIN_BACK_REPORT}
+        -Dsonar.sources=.
+  needs:
+    - build-backend-report-code-job
+
 upload-backend-report-release:
   stage: release
   variables:
@@ -45,19 +62,3 @@ upload-backend-report-release:
   script:
     - crane tag $CI_REGISTRY_IMAGE/sausage-backend-report:$CI_COMMIT_SHA $VERSION
 
-sonarqube-backend-sast:
-  stage: test
-  image: 
-    name: sonarsource/sonar-scanner-cli:latest
-    entrypoint: [""]
-  script:
-    - cd backend-report
-    - >
-        sonar-scanner
-        -Dsonar.qualitygate.wait=true
-        -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK_REPORT}
-        -Dsonar.host.url=${SONARQUBE_URL}
-        -Dsonar.login=${SONAR_LOGIN_BACK_REPORT}
-        -Dsonar.sources=.
-  needs:
-    - build-backend-report-code-job
