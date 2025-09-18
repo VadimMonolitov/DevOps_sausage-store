@@ -25,6 +25,9 @@ build-frontend-code-job:
   only:
     changes:
       - frontend/**/*
+  artifacts:
+    paths:
+      - frontend/dist/frontend
       
 upload-frontend-release:
   stage: release
@@ -71,4 +74,3 @@ telegram-notification-frontend:
       - frontend/**/*
   variables:
      CI_COMMIT_MESSAGE_PATTERN: "/send notification"
-
