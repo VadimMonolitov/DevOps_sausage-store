@@ -41,8 +41,6 @@ sonarqube-backend-sast:
         -Dsonar.host.url=${SONARQUBE_URL}
         -Dsonar.login=${SONAR_LOGIN_BACK_REPORT}
         -Dsonar.sources=.
-  needs:
-    - build-backend-report-code-job
 
 upload-backend-report-release:
   stage: release
