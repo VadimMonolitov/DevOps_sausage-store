@@ -15,7 +15,7 @@ deploy:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
     - echo "${CI_PROJECT_DIR}"
-    - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /app"
+    - ssh ${DEV_USER}@${DEV_HOST} "sudo mkdir -p /app"
   script:
     - scp ./docker-compose.yml ${DEV_USER}@${DEV_HOST}:/app/
     - export DOCKER_HOST="ssh://${DEV_USER}@${DEV_HOST}"
