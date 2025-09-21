@@ -91,7 +91,8 @@ services:
     expose:
       - "80"
     depends_on:
-      - backend
+      - backend-blue
+      - backend-green
     networks:
       - sausage_network
 
