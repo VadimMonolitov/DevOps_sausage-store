@@ -1,9 +1,9 @@
 #!/bin/bash
 
-BLUE_CONTAINER="sausage-store-backend-blue"
-GREEN_CONTAINER="sausage-store-backend-green"
-IMAGE_NAME="${CI_REGISTRY_IMAGE}/sausage-backend"
-NEW_VERSION_TAG="${CI_COMMIT_SHA}"
+export BLUE_CONTAINER="sausage-store-backend-blue"
+export GREEN_CONTAINER="sausage-store-backend-green"
+export IMAGE_NAME="${CI_REGISTRY_IMAGE}/sausage-backend"
+export NEW_VERSION_TAG="${CI_COMMIT_SHA}"
 
 # Проверяем, запущен ли контейнер
 is_container_running() {

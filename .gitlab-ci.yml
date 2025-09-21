@@ -26,8 +26,7 @@ deploy:
     - docker system prune -af
     - docker context use default
     - printenv | grep CI_
-    - envsubst < ./deploy.sh
-    - cat ./deploy.sh|
+    - envsubst < ./deploy.sh|ssh ${DEV_USER}@${DEV_HOST}
     - echo "Deploy completed"
   environment:
     name: stage
