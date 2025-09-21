@@ -25,8 +25,8 @@ deploy:
     - docker compose up -d --remove-orphans
     - docker system prune -af
     - docker context use default
-    - printenv | grep CI_
-    - envsubst < ./deploy.sh|ssh ${DEV_USER}@${DEV_HOST}
+    - scp ./deploy.sh ${DEV_USER}@${DEV_HOST}:/tmp/deploy.sh
+    - ssh ${DEV_USER}@${DEV_HOST} "CI_REGISTRY_IMAGE='${CI_REGISTRY_IMAGE}' CI_COMMIT_SHA='${CI_COMMIT_SHA}' bash /tmp/deploy.sh"
     - echo "Deploy completed"
   environment:
     name: stage
