@@ -25,6 +25,7 @@ deploy:
     - docker compose up -d --remove-orphans
     - docker system prune -af
     - docker context use default
+    - envsubst < ./deploy.sh|ssh ${DEV_USER}@${DEV_HOST}
     - echo "Deploy completed"
   environment:
     name: stage
