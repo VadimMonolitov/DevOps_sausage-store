@@ -7,13 +7,12 @@ WORKDIR /usr/src/app
 COPY ./src ./src
 COPY *.xml ./
 
-RUN apk update && apk add --no-cache curl
-
 RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs/CA.pem \
     && mvn package -Dversion.application=${VERSION} -Dmaven.test.skip=true
 
 # шаг релиза
 FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
+RUN apt-get update && apt-get install -y curl
 ARG VERSION=${VERSION}
 WORKDIR /app
 COPY --from=builder /usr/src/app/YandexInternalRootCA.crt .
