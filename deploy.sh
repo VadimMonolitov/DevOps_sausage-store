@@ -84,6 +84,7 @@ main() {
         stop_green_container
 
         echo "Загружаем новый образ ${IMAGE_NAME}:${NEW_VERSION_TAG}"
+        sudo docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
         docker pull ${IMAGE_NAME}:${NEW_VERSION_TAG}
 
         echo "Запускаем зеленый контейнер с новой версией..."
