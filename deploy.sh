@@ -1,7 +1,7 @@
 #!/bin/bash
 
-BLUE_CONTAINER="backend-blue"
-GREEN_CONTAINER="backend-green"
+BLUE_CONTAINER="sausage-store-backend-blue"
+GREEN_CONTAINER="sausage-store-backend-green"
 IMAGE_NAME="${CI_REGISTRY_IMAGE}/sausage-backend"
 NEW_VERSION_TAG="${CI_COMMIT_SHA}"
 
