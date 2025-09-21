@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # Имя контейнеров
-BLUE_CONTAINER="backend-blue"
-GREEN_CONTAINER="backend-green"
+BLUE_CONTAINER="sausage-store-backend-green"
+GREEN_CONTAINER="sausage-store-backend-blue"
 IMAGE_NAME="${CI_REGISTRY_IMAGE}/sausage-backend"   
 NEW_VERSION_TAG="${CI_COMMIT_SHA}"
 
