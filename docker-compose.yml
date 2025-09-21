@@ -1,5 +1,20 @@
 version: "3.3"
 services:
+  nginx-proxy:
+    image: nginx/nginx-proxy:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+      - ./nginx.tmpl:/app/nginx.tmpl:ro
+    environment:
+      - NGINX_PROXY_TEMPLATE=/app/nginx.tmpl
+      - DEFAULT_HOST=frontend.local
+    depends_on:
+      - frontend
+    networks:
+      - sausage-network
+
   backend:
     build:
       context: ./backend
@@ -12,6 +27,8 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
       SPRING_DATA_MONGODB_URI: ${SPRING_DATA_MONGODB_URI}
+      VIRTUAL_HOST: backend.local
+      VIRTUAL_PORT: "8080"
     networks:
       - sausage_network
 
@@ -25,6 +42,7 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
       DB: ${SPRING_DATA_MONGODB_URI}
+      VIRTUAL_HOST: backend.local
     networks:
       - sausage_network
 
@@ -33,8 +51,10 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     restart: always
-    ports:
-      - "80:80"
+    environment:
+      VIRTUAL_HOST: frontend.local
+    expose:
+      - "80"
     depends_on:
       - backend
     networks:
