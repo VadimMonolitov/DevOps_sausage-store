@@ -1,7 +1,7 @@
 version: "3.3"
 services:
   nginx-proxy:
-    image: nginx/nginx-proxy:alpine
+    image: jwilder/nginx-proxy:alpine
     ports:
       - "80:80"
     volumes:
