@@ -1,17 +1,19 @@
 version: "3.3"
 services:
-  nginx-proxy:
-    image: jwilder/nginx-proxy:alpine
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
     ports:
       - "80:80"
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
-      - ./nginx.tmpl:/etc/docker-gen/templates/nginx.tmpl:ro
     environment:
-      - NGINX_PROXY_TEMPLATE=/etc/docker-gen/templates/nginx.tmpl
-      - DEFAULT_HOST=frontend.local
+      - NGINX_PROXY_TEMPLATE=/app/nginx.tmpl
+      - DEFAULT_HOST=backend
     depends_on:
-      - frontend
+      - backend-blue
+      - backend-green
     networks:
       - sausage_network
 
@@ -27,7 +29,7 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
       SPRING_DATA_MONGODB_URI: ${SPRING_DATA_MONGODB_URI}
-      VIRTUAL_HOST: backend.local
+      VIRTUAL_HOST: backend
       VIRTUAL_PORT: "8080"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
@@ -50,7 +52,7 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
       SPRING_DATA_MONGODB_URI: ${SPRING_DATA_MONGODB_URI}
-      VIRTUAL_HOST: backend.local
+      VIRTUAL_HOST: backend
       VIRTUAL_PORT: "8080"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
@@ -71,28 +73,13 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
       DB: ${SPRING_DATA_MONGODB_URI}
-      VIRTUAL_HOST: backend.local
+      VIRTUAL_HOST: backend
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
-    networks:
-      - sausage_network
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    restart: always
-    environment:
-      VIRTUAL_HOST: frontend.local
-    expose:
-      - "80"
-    depends_on:
-      - backend-blue
-      - backend-green
     networks:
       - sausage_network
 

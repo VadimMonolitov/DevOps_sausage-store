@@ -1,64 +1,133 @@
 #!/bin/bash
 
-# Имя контейнеров
-BLUE_CONTAINER="sausage-store-backend-green"
-GREEN_CONTAINER="sausage-store-backend-blue"
-IMAGE_NAME="${CI_REGISTRY_IMAGE}/sausage-backend"   
+BLUE_CONTAINER="backend-blue"
+GREEN_CONTAINER="backend-green"
+IMAGE_NAME="${CI_REGISTRY_IMAGE}/sausage-backend"
 NEW_VERSION_TAG="${CI_COMMIT_SHA}"
 
-# Проверяем, запущен ли blue контейнер
-is_blue_running() {
-    docker ps --filter "name=${BLUE_CONTAINER}" --filter "status=running" | grep ${BLUE_CONTAINER} > /dev/null
+# Проверяем, запущен ли контейнер
+is_container_running() {
+    local container_name=$1
+    docker ps --filter "name=${container_name}" --filter "status=running" | grep ${container_name} > /dev/null
 }
 
-# Проверяем, запущен ли green контейнер
-is_green_running() {
-    docker ps --filter "name=${GREEN_CONTAINER}" --filter "status=running" | grep ${GREEN_CONTAINER} > /dev/null
+# Получаем статус healthcheck контейнера
+get_container_health() {
+    local container_name=$1
+    docker inspect --format='{{.State.Health.Status}}' ${container_name} 2>/dev/null || echo "none"
 }
 
-# Останавливаем green контейнер если он запущен
+# Определяем активный контейнер (который запущен)
+get_active_container() {
+    if is_container_running ${BLUE_CONTAINER}; then
+        echo "blue"
+    elif is_container_running ${GREEN_CONTAINER}; then
+        echo "green"
+    else
+        echo "none"
+    fi
+}
+
+# Останавливаем и удаляем green контейнер (если запущен)
 stop_green_container() {
-    if is_green_running; then
+    if is_container_running ${GREEN_CONTAINER}; then
         echo "Останавливаем зеленый контейнер..."
         docker stop ${GREEN_CONTAINER}
         docker rm ${GREEN_CONTAINER}
     fi
 }
 
-# Запуск green контейнер с новой версией
+# Запускаем green контейнер с новой версией
 start_green_container() {
     docker run -d --name ${GREEN_CONTAINER} -e SPRING_DATASOURCE_URL=${POSTGRES_DATASOURCE_URL} \
         -e SPRING_DATASOURCE_USERNAME=${POSTGRES_DATASOURCE_USERNAME} -e SPRING_DATASOURCE_PASSWORD=${POSTGRES_DATASOURCE_PASSWORD} \
         -e SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI} -p 8080:8080 ${IMAGE_NAME}:${NEW_VERSION_TAG}
 }
 
-# Ждем пока green контейнер станет healthy
-wait_for_green_healthy() {
-    echo "Ждем пока зеленый контейнер станет healthy..."
-    until [ "$(docker inspect --format='{{.State.Health.Status}}' ${GREEN_CONTAINER})" == "healthy" ]; do
-        echo "Ожидание..."
+
+wait_for_healthy() {
+    local container_name=$1
+    local retries=12
+    local count=0
+    while [ $count -lt $retries ]; do
+        status=$(get_container_health ${container_name})
+        echo "Статус healthcheck у ${container_name}: $status"
+        if [ "$status" == "healthy" ]; then
+            return 0
+        elif [ "$status" == "unhealthy" ]; then
+            echo "Контейнер ${container_name} unhealthy, прерываем деплой."
+            return 1
+        fi
         sleep 5
+        ((count++))
     done
+    echo "Timeout ожидания healthy у ${container_name}"
+    return 1
 }
 
 # Останавливаем blue контейнер
 stop_blue_container() {
-    if is_blue_running; then
+    if is_container_running ${BLUE_CONTAINER}; then
         echo "Останавливаем синий контейнер..."
         docker stop ${BLUE_CONTAINER}
         docker rm ${BLUE_CONTAINER}
     fi
 }
 
-# Главный процесс деплоя
-if is_blue_running; then
-    echo "Синий контейнер запущен"
-    stop_green_container
-    docker pull ${IMAGE_NAME}:${NEW_VERSION_TAG}
-    start_green_container
-    wait_for_green_healthy
-    stop_blue_container
-    echo "Обновление завершено. Работает зеленый контейнер."
-else
-    echo "Синий контейнер не запущен. Проверить состояние manually."
+# Главная логика деплоя
+main() {
+    active=$(get_active_container)
+    echo "Активный контейнер: ${active}"
+
+    if [ "$active" == "blue" ]; then
+        echo "Останавливаем зеленый контейнер перед запуском новой версии..."
+        stop_green_container
+
+        echo "Загружаем новый образ ${IMAGE_NAME}:${NEW_VERSION_TAG}"
+        docker pull ${IMAGE_NAME}:${NEW_VERSION_TAG}
+
+        echo "Запускаем зеленый контейнер с новой версией..."
+        start_green_container
+
+        if wait_for_healthy ${GREEN_CONTAINER}; then
+            echo "Зеленый контейнер готов. Останавливаем синий..."
+            stop_blue_container
+            echo "Деплой завершен. Работает зеленый контейнер."
+        else
+            echo "Ошибка при запуске зеленого контейнера. Абортируем."
+            stop_green_container
+            exit 1
+        fi
+    else
+        echo "Активный контейнер - зеленый (green). Обновляем синий (blue)..."
+
+        # Останавливаем и удаляем blue, если запущен
+        if is_container_running ${BLUE_CONTAINER}; then
+            echo "Останавливаем синий контейнер ${BLUE_CONTAINER}..."
+            docker stop ${BLUE_CONTAINER}
+            docker rm ${BLUE_CONTAINER}
+        fi
+
+        echo "Загружаем новый образ ${IMAGE_NAME}:${NEW_VERSION_TAG}"
+        docker pull ${IMAGE_NAME}:${NEW_VERSION_TAG}
+
+        echo "Запускаем обновленный синий контейнер..."
+        docker run -d --name ${BLUE_CONTAINER} -e SPRING_DATASOURCE_URL=${POSTGRES_DATASOURCE_URL} \
+            -e SPRING_DATASOURCE_USERNAME=${POSTGRES_DATASOURCE_USERNAME} -e SPRING_DATASOURCE_PASSWORD=${POSTGRES_DATASOURCE_PASSWORD} \
+            -e SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI} -p 8080:8080 ${IMAGE_NAME}:${NEW_VERSION_TAG}
+
+        if wait_for_healthy ${BLUE_CONTAINER}; then
+            echo "Синий контейнер готов. Останавливаем зеленый..."
+            docker stop ${GREEN_CONTAINER}
+            docker rm ${GREEN_CONTAINER}
+            echo "Деплой завершен. Работает синий контейнер."
+        else
+            echo "Ошибка при запуске синего контейнера."
+            docker rm ${BLUE_CONTAINER}
+            exit 1
+        fi
 fi
+
+}
+
+main
