@@ -2,7 +2,9 @@ stages:
   - module-pipelines
   - deploy
 
-
+variables:
+   VERSION: 1.0.${CI_PIPELINE_ID}
+   
 deploy:
   stage: deploy
   image: docker:20.10
