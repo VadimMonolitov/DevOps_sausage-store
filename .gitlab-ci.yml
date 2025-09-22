@@ -7,7 +7,7 @@ deploy:
   stage: deploy
   image: docker:20.10
   before_script:
-    - apk add openssh-client bash gettext
+    - apk add openssh-client bash envsubst
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
@@ -25,8 +25,7 @@ deploy:
     - docker compose up -d --remove-orphans
     - docker system prune -af
     - docker context use default
-    - scp ./deploy.sh ${DEV_USER}@${DEV_HOST}:/tmp/deploy.sh
-    - ssh ${DEV_USER}@${DEV_HOST} "CI_REGISTRY='${CI_REGISTRY}' CI_REGISTRY_USER='${CI_REGISTRY_USER}' CI_REGISTRY_PASSWORD='${CI_REGISTRY_PASSWORD}' CI_REGISTRY_IMAGE='${CI_REGISTRY_IMAGE}' CI_COMMIT_SHA='${CI_COMMIT_SHA}' bash /tmp/deploy.sh"
+    - envsubst "${CI_REGISTRY} ${CI_REGISTRY_USER} ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY_IMAGE} ${VERSION}" < ./deploy.sh|ssh ${DEV_USER}@${DEV_HOST}
     - echo "Deploy completed"
   environment:
     name: stage
