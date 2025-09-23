@@ -1,13 +1,11 @@
 version: "3.3"
 services:
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-      args:
-        VERSION: 1.0.${CI_PIPELINE_ID}
+    image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
     restart: always        
     environment:
+      VIRTUAL_HOST: "backend"
+      VIRTUAL_PORT: "8080"
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
@@ -16,9 +14,7 @@ services:
       - sausage_network
 
   backend-report:
-    build:
-      context: ./backend-report
-      dockerfile: Dockerfile
+    image: ${CI_REGISTRY_IMAGE}/sausage-backend-report:latest
     restart: always
     environment:
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
@@ -29,16 +25,18 @@ services:
       - sausage_network
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: ${CI_REGISTRY_IMAGE}/sausage-frontend:latest
     restart: always
+    environment:
+      DEFAULT_HOST: "backend"
     ports:
       - "80:80"
     depends_on:
       - backend
     networks:
       - sausage_network
+    volumes:
+      - /var/run/docker.sock:/tmp/docker.sock:ro
 
 networks:
   sausage_network:

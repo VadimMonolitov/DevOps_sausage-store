@@ -21,7 +21,7 @@ deploy:
     - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}"
     - docker context use remote
     - docker compose down
-    - docker compose build
+    - docker compose pull
     - docker compose up -d --remove-orphans
     - docker system prune -af
     - docker context use default
