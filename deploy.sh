@@ -4,7 +4,7 @@ set -e
 export BLUE_CONTAINER="sausage-store-backend-blue"
 export GREEN_CONTAINER="sausage-store-backend-green"
 export IMAGE_NAME="${CI_REGISTRY_IMAGE}/sausage-backend"
-export NEW_VERSION_TAG="latest"
+export NEW_VERSION_TAG="${VERSION}"
 
 # Проверяем, запущен ли контейнер
 is_container_running() {
@@ -85,14 +85,27 @@ wait_for_healthy() {
     return 1
 }
 
+check_image_exists() {
+    local image_tag=$1
+    if ! docker manifest inspect "$image_tag" >/dev/null 2>&1; then
+        echo "❌ Образ $image_tag не найден в registry"
+        echo "💡 Возможно, сборка backend не выполнена"
+        exit 1
+    fi
+}
+
 # Главная логика деплоя
 main() {
     echo "=== Начало blue-green деплоя ==="
+    local full_image="${IMAGE_NAME}:${NEW_VERSION_TAG}"
     echo "Версия: ${NEW_VERSION_TAG}"
     echo "Образ: ${IMAGE_NAME}:${NEW_VERSION_TAG}"
-    
     # Логинимся в registry
     docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
+    
+
+    echo "Проверяем существование образа: $full_image"
+    check_image_exists "$full_image"
     
     # Загружаем новый образ
     echo "Загружаем образ ${IMAGE_NAME}:${NEW_VERSION_TAG}"
