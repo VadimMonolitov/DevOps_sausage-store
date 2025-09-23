@@ -9,7 +9,7 @@ export NEW_VERSION_TAG="${VERSION}"
 # Проверяем, запущен ли контейнер
 is_container_running() {
     local container_name=$1
-    docker ps --filter "name=^${container_name}$" --filter "status=running" | grep -q ${container_name}
+    docker ps --filter "name=${container_name}" --filter "status=running" | grep -q ${container_name}
 }
 
 # Получаем статус healthcheck контейнера
