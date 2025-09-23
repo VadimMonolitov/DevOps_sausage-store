@@ -19,6 +19,7 @@ deploy:
     - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /home/${DEV_USER}/app"
     - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}"
     - docker context use remote
+    - docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
     - docker compose down --remove-orphans
     - docker compose build
     - docker compose up -d --remove-orphans
