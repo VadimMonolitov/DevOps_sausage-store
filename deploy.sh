@@ -55,7 +55,7 @@ start_container() {
         -e ACTIVE_BACKEND=${active_backend} \
         -e VIRTUAL_HOST=backend \
         -e VIRTUAL_PORT=8080 \
-        --network sausage_network \
+        --network sausage-store_sausage_network \
         ${IMAGE_NAME}:${NEW_VERSION_TAG}
 }
 
