@@ -1,9 +1,7 @@
 version: "3.8"
 services:
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: ${CI_REGISTRY_IMAGE}/sausage-frontend:latest
     ports:
       - "80:80"
     volumes:
@@ -17,11 +15,7 @@ services:
       - sausage_network
 
   backend-green:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-      args:
-        VERSION: 1.0.${CI_PIPELINE_ID}
+    image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
     restart: always        
     environment:
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
@@ -40,11 +34,7 @@ services:
       - sausage_network
   
   backend-blue:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-      args:
-        VERSION: 1.0.${CI_PIPELINE_ID}
+    image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
     restart: always        
     environment:
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
@@ -63,9 +53,7 @@ services:
       - sausage_network
 
   backend-report:
-    build:
-      context: ./backend-report
-      dockerfile: Dockerfile
+    image: ${CI_REGISTRY_IMAGE}/sausage-backend-report:latest
     restart: always
     environment:
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
