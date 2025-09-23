@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e 
 
-export BLUE_CONTAINER="sausage-store-backend-blue"
-export GREEN_CONTAINER="sausage-store-backend-green"
+export BLUE_CONTAINER="sausage-store-backend-blue-1"
+export GREEN_CONTAINER="sausage-store-backend-green-1"
 export IMAGE_NAME="${CI_REGISTRY_IMAGE}/sausage-backend"
 export NEW_VERSION_TAG="latest"
 
