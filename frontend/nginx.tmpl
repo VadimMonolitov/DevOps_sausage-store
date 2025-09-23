@@ -1,26 +1,25 @@
 {{ range $host, $containers := groupBy $ "Env.VIRTUAL_HOST" }}
+{{ if $host }}
 upstream {{ $host }} {
-
-{{ range $index, $value := $containers }}
-    {{ with $address := index $value.Addresses 0 }}
-    server {{ $value.Hostname }}:{{ $address.Port }};
+    {{ range $containers }}
+    server {{ .Name }}:8080; 
     {{ end }}
-{{ end }}
-
 }
 
 server {
+    listen 80;
+    server_name {{ $host }};
 
-  listen 80;
+    location / {
+        root   /usr/share/nginx/html;
+        index  index.html;
+        try_files $uri $uri/ /index.html;
+    }
 
-  location / {
-    root   /usr/share/nginx/html;
-    index  index.html;
-    try_files $uri $uri/ /index.html;
-  }
-
-  location /api {
-      proxy_pass http://{{ $host }};
-  }
+    location /api/ {
+        proxy_pass http://{{ $host }}/;
+        proxy_set_header Host $host;
+    }
 }
+{{ end }}
 {{ end }}
