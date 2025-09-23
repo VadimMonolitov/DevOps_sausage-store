@@ -9,7 +9,7 @@ services:
     environment:
       - DEFAULT_HOST=backend
     depends_on:
-      - backend-blue
+#      - backend-blue
       - backend-green
     networks:
       - sausage_network
