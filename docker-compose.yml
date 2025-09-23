@@ -20,7 +20,7 @@ services:
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
-      DB: ${SPRING_DATA_MONGODB_URI}
+      DB: ${SPRING_DATA_MONGODB_URI}&tlsAllowInvalidCertificates=true&sslAllowInvalidCertificates=true
     networks:
       - sausage_network
 
