@@ -1,4 +1,4 @@
-version: "3.3"
+version: "3.8"
 services:
   backend:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
@@ -18,6 +18,8 @@ services:
       start_period: 10s
     networks:
       - sausage_network
+    expose:
+      - 8080
 
   backend-report:
     build:
@@ -38,7 +40,6 @@ services:
     restart: always
     environment:
       DEFAULT_HOST: "backend"
-      NGINX_PROXY_NETWORK: "sausage-store_sausage_network"
     ports:
       - "80:80"
     depends_on:
