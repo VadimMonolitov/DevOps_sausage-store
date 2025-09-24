@@ -1,7 +1,6 @@
 version: "3.3"
 services:
   backend:
-    build:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
     environment:
       VIRTUAL_HOST: backend
