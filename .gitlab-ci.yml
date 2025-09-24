@@ -19,6 +19,7 @@ deploy:
   script:
     - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}"
     - docker context use remote
+    - docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
     - docker compose down
     - docker compose up -d --remove-orphans
     - docker system prune -af
