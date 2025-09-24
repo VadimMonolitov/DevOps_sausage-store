@@ -1,6 +1,6 @@
 version: "3.8"
 services:
-  backend:
+  backend-green:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
     restart: always        
     environment:
