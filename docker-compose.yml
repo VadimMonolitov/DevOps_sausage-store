@@ -14,7 +14,9 @@ services:
       - sausage_network
 
   backend-report:
-    image: ${CI_REGISTRY_IMAGE}/sausage-backend-report:latest
+    build:
+      context: ./backend-report
+      dockerfile: Dockerfile
     restart: always
     environment:
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
