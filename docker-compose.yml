@@ -1,10 +1,10 @@
 version: "3.8"
 services:
-  backend:
+  backend-green:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
     restart: always        
     environment:
-      VIRTUAL_HOST: "backend"
+      VIRTUAL_HOST: backend
       VIRTUAL_PORT: "8080"
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
@@ -37,11 +37,11 @@ services:
     container_name: frontend
     restart: always
     environment:
-      DEFAULT_HOST: "backend"
+      DEFAULT_HOST: backend
     ports:
       - "80:80"
     depends_on:
-      backend:
+      backend-green:
         condition: service_healthy
     networks:
       - sausage_network

@@ -1,4 +1,6 @@
 {{ range $host, $containers := groupBy $ "Env.VIRTUAL_HOST" }}
+{{- $default := eq $.Env.DEFAULT_HOST $host }}
+{{- $default_server := when $default "default_server" "" }}
 upstream {{ $host }} {
 
 {{ range $index, $value := $containers }}
@@ -10,17 +12,22 @@ upstream {{ $host }} {
 }
 
 server {
+    listen 80 {{ $default_server }};
+    listen [::]:80 {{ $default_server }};
 
-  listen 80;
+    server_name _;
 
-  location / {
-    root   /usr/share/nginx/html;
-    index  index.html;
-    try_files $uri $uri/ /index.html;
-  }
+    location / {
+        root /app;
+        index index.html;
+        try_files $uri $uri/ =404;
+    }
 
-  location /api {
-      proxy_pass http://{{ $host }};
-  }
+    location /api {
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_pass http://{{ $host }};
+    }
 }
 {{ end }}
