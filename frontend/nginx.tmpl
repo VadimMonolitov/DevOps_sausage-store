@@ -1,18 +1,17 @@
 {{ range $host, $containers := groupBy $ "Env.VIRTUAL_HOST" }}
-{{ if $host }}
 upstream {{ $host }} {
+
 {{ range $index, $value := $containers }}
-    {{ if $value.NetworkSettings.Networks }}
-    {{ range $network, $networkSettings := $value.NetworkSettings.Networks }}
-    server {{ $networkSettings.IPAddress }}:8080;
-    {{ end }}
+    {{ with $address := index $value.Addresses 0 }}
+    server {{ $value.Hostname }}:{{ $address.Port }};
     {{ end }}
 {{ end }}
+
 }
 
 server {
+
   listen 80;
-  server_name {{ $host }};
 
   location / {
     root   /usr/share/nginx/html;
@@ -21,12 +20,7 @@ server {
   }
 
   location /api {
-    proxy_pass http://{{ $host }};
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_pass http://{{ $host }};
   }
 }
-{{ end }}
 {{ end }}
