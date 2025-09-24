@@ -1,26 +1,34 @@
 {{ range $host, $containers := groupBy $ "Env.VIRTUAL_HOST" }}
+{{ if $host }}
 upstream {{ $host }} {
-
-{{ range $index, $value := $containers }}
-    {{ with $address := index $value.Addresses 0 }}
-    server {{ $value.Hostname }}:{{ $address.Port }};
+    {{ range $container := $containers }}
+        {{ range $network, $addresses := $container.Networks }}
+            {{ range $address := $addresses }}
+    server {{ $address.IP }}:{{ $address.Port }};
+            {{ end }}
+        {{ end }}
     {{ end }}
-{{ end }}
-
 }
 
 server {
+    listen 80;
+    server_name {{ $host }};
 
-  listen 80;
+    # Статические файлы фронтенда
+    location / {
+        root   /usr/share/nginx/html;
+        index  index.html;
+        try_files $uri $uri/ /index.html;
+    }
 
-  location / {
-    root   /usr/share/nginx/html;
-    index  index.html;
-    try_files $uri $uri/ /index.html;
-  }
-
-  location /api {
-      proxy_pass http://{{ $host }};
-  }
+    # Проксирование API
+    location /api {
+        proxy_pass http://{{ $host }};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
 }
+{{ end }}
 {{ end }}
