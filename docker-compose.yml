@@ -38,6 +38,7 @@ services:
     restart: always
     environment:
       DEFAULT_HOST: "backend"
+      NGINX_PROXY_NETWORK: "sausage-store_sausage_network"
     ports:
       - "80:80"
     depends_on:
