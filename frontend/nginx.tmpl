@@ -3,30 +3,23 @@
 upstream {{ $host }} {
     {{ range $container := $containers }}
         {{ with $address := index $container.Addresses 0 }}
-    server {{ $container.ID }}:{{ $address.Port }};
+        server {{ $container.IP }}:{{ $address.Port }};
         {{ end }}
     {{ end }}
 }
 
 server {
-    listen 80;
-    server_name {{ $host }};
 
-    # Статические файлы фронтенда
-    location / {
-        root   /usr/share/nginx/html;
-        index  index.html;
-        try_files $uri $uri/ /index.html;
-    }
+  listen 80;
 
-    # Проксирование API
-    location /api {
-        proxy_pass http://{{ $host }};
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
+  location / {
+    root   /usr/share/nginx/html;
+    index  index.html;
+    try_files $uri $uri/ /index.html;
+  }
+
+  location /api {
+      proxy_pass http://{{ $host }};
+  }
 }
-{{ end }}
-{{ end }}
+{{ end }} 
