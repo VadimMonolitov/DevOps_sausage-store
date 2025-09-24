@@ -1,21 +1,15 @@
-version: "3.8"
+version: "3.3"
 services:
-  backend-green:
+  backend:
+    build:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
-    restart: always        
     environment:
       VIRTUAL_HOST: backend
-      VIRTUAL_PORT: "8080"
+      VIRTUAL_PORT: 8080
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
       SPRING_DATA_MONGODB_URI: ${SPRING_DATA_MONGODB_URI}
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
     networks:
       - sausage_network
 
@@ -23,7 +17,6 @@ services:
     build:
       context: ./backend-report
       dockerfile: Dockerfile
-    restart: always
     environment:
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
@@ -41,12 +34,11 @@ services:
     ports:
       - "80:80"
     depends_on:
-      backend-green:
-        condition: service_healthy
-    networks:
-      - sausage_network
+      - backend
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
+    networks:
+      - sausage_network
 
 networks:
   sausage_network:
