@@ -16,12 +16,18 @@ deploy:
     - chmod 644 ~/.ssh/known_hosts
     - echo "${CI_PROJECT_DIR}"
     - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /home/${DEV_USER}/app"
-  script:
     - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}"
     - docker context use remote
     - docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
+  script:
     - docker compose down
-    - docker compose up -d --remove-orphans
+    - docker compose up -d backend backend-report --remove-orphans
+    - |
+      until [ "$(docker inspect -f '{{.State.Running}}' $(docker ps -qf "name=sausage-store-backend") 2>/dev/null)" == "true" ]; do
+        echo "⏳ Waiting for backend to start..."
+        sleep 2
+      done
+    - docker compose up -d frontend
     - docker system prune -af
     - docker context use default
     - echo "Deploy completed"
