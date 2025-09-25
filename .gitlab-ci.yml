@@ -23,10 +23,23 @@ deploy:
     - docker compose down
     - docker compose up -d backend backend-report --remove-orphans
     - |
-      until [ "$(docker inspect -f '{{.State.Running}}' $(docker ps -qf "name=sausage-store-backend") 2>/dev/null)" == "true" ]; do
-        echo "⏳ Waiting for backend to start..."
-        sleep 2
-      done
+      timeout 120s bash -c '
+        while true; do
+          status=$(docker compose ps backend --format json | jq -r ".[] | select(.Service==\"backend\") | .Health")
+          echo "Backend status: $status"
+          
+          if [ "$status" = "healthy" ]; then
+            echo "Backend is healthy"
+            exit 0
+          elif [ "$status" = "unhealthy" ]; then
+            echo "Backend is unhealthy"
+            docker compose logs backend
+            exit 1
+          fi
+          
+          sleep 5
+        done
+      '
     - docker compose up -d frontend
     - docker system prune -af
     - docker context use default
