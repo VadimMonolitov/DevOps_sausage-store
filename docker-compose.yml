@@ -16,7 +16,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
       SPRING_DATA_MONGODB_URI: ${SPRING_DATA_MONGODB_URI}
     ports:
-      "8080:8080"
+      - "8080:8080"
     networks:
       - sausage_network
 
