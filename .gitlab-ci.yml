@@ -24,21 +24,17 @@ deploy:
     - docker compose up -d backend backend-report --remove-orphans
     - |
       timeout 120s bash -c '
-        while true; do
-          status=$(docker compose ps backend --format json | jq -r ".[] | select(.Service==\"backend\") | .Health")
-          echo "Backend status: $status"
-          
-          if [ "$status" = "healthy" ]; then
-            echo "Backend is healthy"
+        for i in {1..24}; do
+          if curl -f http://localhost:8080/actuator/health >/dev/null 2>&1; then
+            echo "Backend health check passed"
             exit 0
-          elif [ "$status" = "unhealthy" ]; then
-            echo "Backend is unhealthy"
-            docker compose logs backend
-            exit 1
           fi
-          
+          echo "⏳ Waiting for backend... attempt $i/24"
           sleep 5
         done
+        echo "Backend health check failed"
+        docker compose logs backend
+        exit 1
       '
     - docker compose up -d frontend
     - docker system prune -af
