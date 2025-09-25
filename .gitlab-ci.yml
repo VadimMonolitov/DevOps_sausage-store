@@ -23,19 +23,21 @@ deploy:
     - docker compose down
     - docker compose up -d backend backend-report --remove-orphans
     - |
-      timeout 120s bash -c '
-        for i in {1..24}; do
-          if curl -f http://localhost:8080/actuator/health >/dev/null 2>&1; then
-            echo "Backend health check passed"
-            exit 0
-          fi
-          echo "⏳ Waiting for backend... attempt $i/24"
-          sleep 5
-        done
-        echo "Backend health check failed"
-        docker compose logs backend
-        exit 1
-      '
+      for i in {1..24}; do
+        if docker compose exec -T backend curl -f http://localhost:8080/actuator/health >/dev/null 2>&1; then
+          echo "Backend health check passed"
+          break
+        fi
+        echo "⏳ Waiting for backend... attempt $i/24"
+        
+        if [ $i -eq 24 ]; then
+          echo "Backend health check failed after 120 seconds"
+          docker compose logs backend
+          exit 1
+        fi
+        
+        sleep 5
+      done
     - docker compose up -d frontend
     - docker system prune -af
     - docker context use default
