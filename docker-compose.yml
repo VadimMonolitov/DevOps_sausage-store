@@ -45,6 +45,9 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
       DB: ${SPRING_DATA_MONGODB_URI}
+    depends_on:
+      - backend-green
+      - backend-blue
     networks:
       - sausage_network
 

@@ -51,7 +51,7 @@ start_container() {
 
 wait_for_healthy() {
     local container_name=$1
-    local retries=20 
+    local retries=30 
     local count=0
     
     echo "Ожидаем готовности контейнера ${container_name}..."
@@ -79,7 +79,7 @@ wait_for_healthy() {
 # Главная логика деплоя
 main() {
     echo "=== Начало blue-green деплоя ==="
-    docker compose up -d backend-blue backend-green --remove-orphans
+    docker compose up -d backend-blue backend-green backend-report --remove-orphans
     echo "Версия: ${NEW_VERSION_TAG}"
     echo "Образ: ${IMAGE_NAME}:${NEW_VERSION_TAG}"
 
@@ -97,11 +97,9 @@ main() {
         
         # Ждем готовности
         if wait_for_healthy ${GREEN_CONTAINER}; then
-            echo "Green контейнер готов. Docker-gen автоматически переключит трафик!"
+            echo "Green контейнер готов. Запуска фронтенда."
             
-            # Даем время docker-gen на обнаружение и переключение
-            echo "Ждем переключения трафика docker-gen..."
-            sleep 15
+            docker compose up -d frontend
             
             # Останавливаем старый blue контейнер
             stop_container ${BLUE_CONTAINER}
@@ -109,7 +107,7 @@ main() {
             echo "Деплой завершен. Работает green контейнер."
         else
             echo "Ошибка при запуске green контейнера. Откатываемся..."
-            stop_container ${GREEN_CONTAINER}
+            # stop_container ${GREEN_CONTAINER}
             exit 1
         fi
         
@@ -124,9 +122,9 @@ main() {
         
         # Ждем готовности
         if wait_for_healthy ${BLUE_CONTAINER}; then
-            echo " Blue контейнер готов."
+            echo " Blue контейнер готов. Запуск фронтенда"
             
-            sleep 15
+            docker compose up -d frontend
             
             # Останавливаем старый green контейнер
             stop_container ${GREEN_CONTAINER}
