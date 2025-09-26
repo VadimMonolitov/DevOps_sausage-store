@@ -27,6 +27,21 @@ build-backend-report-code-job:
       --build-arg VERSION=$VERSION
       --cache=true
 
+sonarqube-backend-sast:
+  stage: test
+  image: 
+    name: sonarsource/sonar-scanner-cli:latest
+    entrypoint: [""]
+  script:
+    - cd backend-report
+    - >
+        sonar-scanner
+        -Dsonar.qualitygate.wait=true
+        -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK_REPORT}
+        -Dsonar.host.url=${SONARQUBE_URL}
+        -Dsonar.login=${SONAR_LOGIN_BACK_REPORT}
+        -Dsonar.sources=.
+
 upload-backend-report-release:
   stage: release
   variables:
@@ -44,22 +59,5 @@ upload-backend-report-release:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - crane tag $CI_REGISTRY_IMAGE/sausage-backend-report:$CI_COMMIT_SHA $VERSION
+    - crane tag $CI_REGISTRY_IMAGE/sausage-backend-report:$CI_COMMIT_SHA latest
 
-sonarqube-backend-sast:
-  stage: test
-  image: 
-    name: sonarsource/sonar-scanner-cli:latest
-    entrypoint: [""]
-  script:
-    - cd backend-report
-    - >
-        sonar-scanner
-        -Dsonar.qualitygate.wait=true
-        -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK_REPORT}
-        -Dsonar.host.url=${SONARQUBE_URL}
-        -Dsonar.login=${SONAR_LOGIN_BACK_REPORT}
-        -Dsonar.projectName="20_ВАДИМПОЛТОРАКА_БЭКРЕПОРТ"
-        -Dsonar.sources=app
-        -Dsonar.tests=tests
-  needs:
-    - build-backend-report-code-job

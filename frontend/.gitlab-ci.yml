@@ -2,6 +2,9 @@ cache:
   paths:
     - frontend/dist/frontend
 
+variables:
+   VERSION: 1.0.${CI_PIPELINE_ID}
+
 stages:
   - build
   - test
@@ -25,6 +28,9 @@ build-frontend-code-job:
   only:
     changes:
       - frontend/**/*
+  artifacts:
+    paths:
+      - frontend/dist/frontend
       
 upload-frontend-release:
   stage: release
@@ -39,8 +45,8 @@ upload-frontend-release:
   before_script:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    - crane tag $CI_REGISTRY_IMAGE/sausage-frontend:$CI_COMMIT_SHA $VERSION
-
+    - crane tag ${CI_REGISTRY_IMAGE}/sausage-frontend:${CI_COMMIT_SHA} ${VERSION}
+    - crane tag ${CI_REGISTRY_IMAGE}/sausage-frontend:${CI_COMMIT_SHA} latest
 sonarqube-frontend-sast:
   stage: test
   image:
@@ -71,4 +77,3 @@ telegram-notification-frontend:
       - frontend/**/*
   variables:
      CI_COMMIT_MESSAGE_PATTERN: "/send notification"
-
