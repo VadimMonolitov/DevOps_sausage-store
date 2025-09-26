@@ -94,7 +94,7 @@ main() {
         stop_container ${GREEN_CONTAINER}
         
         # Запускаем новый green контейнер как активный
-        start_container ${GREEN_CONTAINER} "green"
+        docker compose up -d ${GREEN_CONTAINER}
         
         # Ждем готовности
         if wait_for_healthy ${GREEN_CONTAINER}; then
@@ -119,7 +119,7 @@ main() {
         stop_container ${BLUE_CONTAINER}
         
         # Запускаем новый blue контейнер как активный
-        start_container ${BLUE_CONTAINER} "blue"
+        docker compose up -d ${BLUE_CONTAINER}
         
         # Ждем готовности
         if wait_for_healthy ${BLUE_CONTAINER}; then
