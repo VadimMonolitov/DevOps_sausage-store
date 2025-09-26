@@ -81,7 +81,7 @@ wait_for_healthy() {
 # Главная логика деплоя
 main() {
     echo "=== Начало blue-green деплоя ==="
-    docker compose up -d${BLUE_CONTAINER} backend-report --remove-orphans
+    docker compose up -d ${BLUE_CONTAINER} backend-report --remove-orphans
     echo "Версия: ${NEW_VERSION_TAG}"
     echo "Образ: ${IMAGE_NAME}:${NEW_VERSION_TAG}"
 
