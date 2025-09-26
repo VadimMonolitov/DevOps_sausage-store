@@ -22,25 +22,7 @@ deploy:
   script:
     - docker compose down
     - docker compose pull
-    # - chmod +x ./deploy.sh && ./deploy.sh
-    - docker compose up -d backend-blue backend-green backend-report --remove-orphans
-    - |
-      for i in {1..24}; do
-        if docker compose exec -T backend-green curl -f http://localhost:8080/actuator/health >/dev/null 2>&1; then
-          echo "Backend health check passed"
-          break
-        fi
-        echo "⏳ Waiting for backend... attempt $i/24"
-        
-        if [ $i -eq 24 ]; then
-          echo "Backend health check failed after 120 seconds"
-          docker compose logs backend
-          exit 1
-        fi
-        
-        sleep 5
-      done
-    - docker compose up -d frontend
+    - chmod +x ./deploy.sh && ./deploy.sh
     - docker system prune -af
     - docker context use default
     - echo "Deploy completed"
