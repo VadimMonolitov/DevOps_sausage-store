@@ -80,7 +80,7 @@ wait_for_healthy() {
 # Главная логика деплоя
 main() {
     echo "=== Начало blue-green деплоя ==="
-    docker compose up -d backend-blue backend-green backend-report --remove-orphans
+    docker compose up -d ${BLUE_CONTAINER} backend-report --remove-orphans
     echo "Версия: ${NEW_VERSION_TAG}"
     echo "Образ: ${IMAGE_NAME}:${NEW_VERSION_TAG}"
 
@@ -93,7 +93,7 @@ main() {
         # Останавливаем старый green контейнер
         stop_container ${GREEN_CONTAINER}
         
-        # Запускаем новый green контейнер как активный
+        echo "Запускаем новый green контейнер как активный"
         docker compose up -d ${GREEN_CONTAINER}
         
         # Ждем готовности
@@ -108,32 +108,7 @@ main() {
             echo "Деплой завершен. Работает green контейнер."
         else
             echo "Ошибка при запуске green контейнера. Откатываемся..."
-            # stop_container ${GREEN_CONTAINER}
-            exit 1
-        fi
-        
-    elif [ "$active" == "green" ]; then
-        echo "Деплоим в blue окружение..."
-        
-        # Останавливаем старый blue контейнер
-        stop_container ${BLUE_CONTAINER}
-        
-        # Запускаем новый blue контейнер как активный
-        docker compose up -d ${BLUE_CONTAINER}
-        
-        # Ждем готовности
-        if wait_for_healthy ${BLUE_CONTAINER}; then
-            echo " Blue контейнер готов. Запуск фронтенда"
-            
-            docker compose up -d frontend
-            
-            # Останавливаем старый green контейнер
             stop_container ${GREEN_CONTAINER}
-            
-            echo "Деплой завершен. Работает blue контейнер."
-        else
-            echo "Ошибка при запуске blue контейнера. Откатываемся..."
-            stop_container ${BLUE_CONTAINER}
             exit 1
         fi
         
