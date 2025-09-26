@@ -55,7 +55,8 @@ services:
     ports:
       - "80:80"
     depends_on:
-      - backend
+      - backend-green
+      - backend-blue
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
     networks:
