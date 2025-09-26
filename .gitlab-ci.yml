@@ -2,12 +2,11 @@ stages:
   - module-pipelines
   - deploy
 
-
 deploy:
   stage: deploy
   image: docker:20.10
   before_script:
-    - apk add openssh-client bash gettext
+    - apk add openssh-client bash envsubst
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
@@ -20,12 +19,21 @@ deploy:
     - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /home/${DEV_USER}/app"
     - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}"
     - docker context use remote
+<<<<<<< HEAD
     - docker compose down
     - docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
     - docker compose pull
+=======
+    - docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
+    - docker compose down --remove-orphans
+    - docker compose build
+>>>>>>> recovered-branch
     - docker compose up -d --remove-orphans
     - docker system prune -af
     - docker context use default
+#    - scp ./deploy.sh ${DEV_USER}@${DEV_HOST}:/tmp/
+#    - ssh ${DEV_USER}@${DEV_HOST} "chmod +x /tmp/deploy.sh"
+#    - ssh ${DEV_USER}@${DEV_HOST} "CI_REGISTRY='${CI_REGISTRY}' CI_REGISTRY_USER='${CI_REGISTRY_USER}' CI_REGISTRY_PASSWORD='${CI_REGISTRY_PASSWORD}' CI_REGISTRY_IMAGE='${CI_REGISTRY_IMAGE}' POSTGRES_DATASOURCE_URL='${POSTGRES_DATASOURCE_URL}' POSTGRES_DATASOURCE_USERNAME='${POSTGRES_DATASOURCE_USERNAME}' POSTGRES_DATASOURCE_PASSWORD='${POSTGRES_DATASOURCE_PASSWORD}' SPRING_DATA_MONGODB_URI='${SPRING_DATA_MONGODB_URI}' /tmp/deploy.sh"
     - echo "Deploy completed"
   environment:
     name: stage

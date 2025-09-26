@@ -59,4 +59,4 @@ upload-backend-report-release:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - crane tag $CI_REGISTRY_IMAGE/sausage-backend-report:$CI_COMMIT_SHA $VERSION
-
+    - crane tag ${CI_REGISTRY_IMAGE}/sausage-backend-report:${CI_COMMIT_SHA} latest

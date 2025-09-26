@@ -3,15 +3,24 @@ upstream {{ $host }} {
 
 {{ range $index, $value := $containers }}
     {{ with $address := index $value.Addresses 0 }}
+<<<<<<< HEAD
     server {{ $value.Hostname }}:{{ $address.Port }};
+=======
+    server {{ $value.IP }}:{{ $address.Port }};
+>>>>>>> recovered-branch
     {{ end }}
 {{ end }}
 
 }
 
 server {
+<<<<<<< HEAD
 
   listen 80;
+=======
+  listen 80;
+  server_name {{ $host }};
+>>>>>>> recovered-branch
 
   location / {
     root   /usr/share/nginx/html;

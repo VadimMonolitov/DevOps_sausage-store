@@ -4,7 +4,6 @@ cache:
 
 variables:
    VERSION: 1.0.${CI_PIPELINE_ID}
-   MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
    JAVA_OPTS: -XX:MaxRAMPercentage=90
 
 stages:
@@ -32,10 +31,6 @@ build-backend-code-job:
       --destination "${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA"
       --build-arg VERSION=$VERSION
       --cache=true
-  artifacts:
-    paths:
-      - backend/target/sausage-store-${VERSION}.jar
-      - ${CI_PROJECT_DIR}/.m2/ 
 
 upload-backend-release:
   stage: release
@@ -54,6 +49,7 @@ upload-backend-release:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - crane tag $CI_REGISTRY_IMAGE/sausage-backend:$CI_COMMIT_SHA $VERSION
+    - crane tag ${CI_REGISTRY_IMAGE}/sausage-backend:${CI_COMMIT_SHA} latest
 
 sonarqube-backend-sast:
   stage: test
@@ -74,7 +70,6 @@ semgrep-sast:
   variables:
     COMPILE: "false"
     SAST_JAVA_VERSION: 11
-    MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
   needs:
     - build-backend-code-job
 
