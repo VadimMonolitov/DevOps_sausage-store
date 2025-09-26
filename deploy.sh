@@ -36,6 +36,7 @@ stop_container() {
         echo "Останавливаем контейнер ${container_name}..."
         docker stop ${container_name} || true
         docker rm ${container_name} || true
+        sleep 10
     fi
 }
 
