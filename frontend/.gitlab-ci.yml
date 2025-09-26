@@ -28,10 +28,7 @@ build-frontend-code-job:
   only:
     changes:
       - frontend/**/*
-  artifacts:
-    paths:
-      - frontend/dist/frontend
-      
+
 upload-frontend-release:
   stage: release
   image:
