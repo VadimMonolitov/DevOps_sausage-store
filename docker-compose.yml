@@ -2,6 +2,7 @@ version: "3.3"
 services:
   backend:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
+    restart: always
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 10s
@@ -20,6 +21,7 @@ services:
 
   backend-report:
     image: $CI_REGISTRY_IMAGE/sausage-backend-report:latest
+    restart: always
     environment:
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
