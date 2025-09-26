@@ -2,6 +2,7 @@ version: "3.3"
 services:
   backend-blue:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
+    container_name: backend-blue
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 10s
@@ -20,6 +21,7 @@ services:
 
   backend-green:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
+    container_name: backend-green
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 10s
