@@ -82,13 +82,7 @@ main() {
     docker compose up -d backend-blue backend-green --remove-orphans
     echo "Версия: ${NEW_VERSION_TAG}"
     echo "Образ: ${IMAGE_NAME}:${NEW_VERSION_TAG}"
-    # Логинимся в registry
-    docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
-    
-    # Загружаем новый образ
-    echo "Загружаем образ ${IMAGE_NAME}:${NEW_VERSION_TAG}"
-    docker pull ${IMAGE_NAME}:${NEW_VERSION_TAG}
-    
+
     active=$(get_active_container)
     echo "Текущий активный контейнер: ${active}"
 

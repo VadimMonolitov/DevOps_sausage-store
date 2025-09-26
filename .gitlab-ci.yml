@@ -22,7 +22,7 @@ deploy:
   script:
     - docker compose down
     - docker compose pull
-    - ./deploy.sh
+    - chmod +x ./deploy.sh && ./deploy.sh
     - docker compose up -d backend-report --remove-orphans
     - |
       for i in {1..24}; do
