@@ -1,6 +1,24 @@
 version: "3.3"
 services:
-  backend:
+  backend-blue:
+    image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    environment:
+      VIRTUAL_HOST: backend
+      VIRTUAL_PORT: 8080
+      SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
+      SPRING_DATA_MONGODB_URI: ${SPRING_DATA_MONGODB_URI}
+    networks:
+      - sausage_network
+
+  backend-green:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]

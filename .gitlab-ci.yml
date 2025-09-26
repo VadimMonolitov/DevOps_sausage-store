@@ -22,10 +22,11 @@ deploy:
   script:
     - docker compose down
     - docker compose pull
-    - docker compose up -d backend backend-report --remove-orphans
+    - ./deploy.sh
+    - docker compose up -d backend-report --remove-orphans
     - |
       for i in {1..24}; do
-        if docker compose exec -T backend curl -f http://localhost:8080/actuator/health >/dev/null 2>&1; then
+        if docker compose exec -T backend-green curl -f http://localhost:8080/actuator/health >/dev/null 2>&1; then
           echo "Backend health check passed"
           break
         fi
