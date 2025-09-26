@@ -36,7 +36,7 @@ stop_container() {
         echo "Останавливаем контейнер ${container_name}..."
         docker stop ${container_name} || true
         docker rm ${container_name} || true
-        sleep 20
+        sleep 10
     fi
 }
 
@@ -94,7 +94,7 @@ main() {
         stop_container ${GREEN_CONTAINER}
         
         echo "Запускаем новый green контейнер как активный"
-        docker compose up ${GREEN_CONTAINER}
+        docker compose up -d ${GREEN_CONTAINER}
         
         # Ждем готовности
         if wait_for_healthy ${GREEN_CONTAINER}; then
