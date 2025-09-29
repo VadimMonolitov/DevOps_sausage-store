@@ -2,6 +2,7 @@ version: "3.3"
 services:
   backend-blue:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
+    restart: always
     container_name: backend-blue
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
@@ -21,6 +22,7 @@ services:
 
   backend-green:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
+    restart: always
     container_name: backend-green
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
@@ -40,6 +42,7 @@ services:
 
   backend-report:
     image: $CI_REGISTRY_IMAGE/sausage-backend-report:latest
+    restart: always
     environment:
       SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
