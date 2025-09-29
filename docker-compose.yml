@@ -1,0 +1,75 @@
+version: "3.3"
+services:
+  backend-blue:
+    image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
+    restart: always
+    container_name: backend-blue
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    environment:
+      VIRTUAL_HOST: backend
+      VIRTUAL_PORT: 8080
+      SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
+      SPRING_DATA_MONGODB_URI: ${SPRING_DATA_MONGODB_URI}
+    networks:
+      - sausage_network
+
+  backend-green:
+    image: ${CI_REGISTRY_IMAGE}/sausage-backend:latest
+    restart: always
+    container_name: backend-green
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    environment:
+      VIRTUAL_HOST: backend
+      VIRTUAL_PORT: 8080
+      SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
+      SPRING_DATA_MONGODB_URI: ${SPRING_DATA_MONGODB_URI}
+    networks:
+      - sausage_network
+
+  backend-report:
+    image: $CI_REGISTRY_IMAGE/sausage-backend-report:latest
+    restart: always
+    environment:
+      SPRING_DATASOURCE_URL: ${POSTGRES_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_DATASOURCE_PASSWORD}
+      DB: ${SPRING_DATA_MONGODB_URI}
+    depends_on:
+      - backend-green
+      - backend-blue
+    networks:
+      - sausage_network
+
+  frontend:
+    image: ${CI_REGISTRY_IMAGE}/sausage-frontend:latest
+    container_name: frontend
+    restart: always
+    environment:
+      DEFAULT_HOST: backend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend-green
+      - backend-blue
+    volumes:
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+    networks:
+      - sausage_network
+
+networks:
+  sausage_network:
+    driver: bridge
