@@ -5,12 +5,12 @@ metadata:
   name: backend
 spec:
   containers:
-    - image: gitlab.praktikum-services.ru:5050/<путь к репозиторию образа>:<тег образа>
+    - image: gitlab.praktikum-services.ru:5050/sausage-backend:latest
       name: backend
       imagePullPolicy: IfNotPresent
       env:
         - name: VAULT_HOST
-          value: <student vault host>
+          value: ${VAULT_ADDR}
         - name: VAULT_TOKEN
           valueFrom:
             secretKeyRef:

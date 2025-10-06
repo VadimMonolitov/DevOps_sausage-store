@@ -7,7 +7,7 @@ metadata:
   labels:
     app: vault
 data:
-  vault_token: <ваш vault-token>
+  vault_token: ${VAULT_TOKEN}
 type: Opaque
 
 # Секрет, необходимый, чтобы взаимодействовать с Docker Registry в GitLab:
@@ -18,5 +18,5 @@ metadata:
   name: docker-config-secret
 data:
   .dockerconfigjson: >-
-    ewoJImF1dGhzIjogewoJCSJnaXRsYWIucHJha3Rpa3VtLXNlcnZpY2VzLnJ1OjUwNTAiOiB7CgkJCSJhdXRoIjogIlpYSmhhMmh0WlhSNmVXRnViM1k2TlZrNWNESnlSM05RUVcxSFVIST0iCgkJfQoJfQp9
+    ewogICAgImF1dGhzIjogewogICAgICAgICJnaXRsYWIucHJha3Rpa3VtLXNlcnZpY2VzLnJ1OjUwNTAiOiB7CiAgICAgICAgICAgICJhdXRoIjogImU5OVFrdnFCb3llbkQzVzg4WExuIgogICAgICAgIH0KICAgIH0KfQ==
 type: kubernetes.io/dockerconfigjson
