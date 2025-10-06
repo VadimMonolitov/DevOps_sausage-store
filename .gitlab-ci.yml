@@ -7,7 +7,7 @@ deploy:
   stage: deploy
   image: docker:20.10
   before_script:
-    - apk add openssh-client bash gettext
+    - apk add openssh-client bash
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
