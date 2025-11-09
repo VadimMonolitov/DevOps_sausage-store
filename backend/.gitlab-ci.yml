@@ -59,6 +59,8 @@ upload-backend-release:
 sonarqube-backend-sast:
   stage: test
   image: maven:3.8-openjdk-16
+  variables:
+    SPRING_CLOUD_VAULT_ENABLED: "false"
   script:
     - cd backend
     - mvn verify sonar:sonar -e -X
