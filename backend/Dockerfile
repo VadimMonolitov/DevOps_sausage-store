@@ -11,7 +11,7 @@ RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-cert
     && mvn package -Dversion.application=${VERSION} -Dmaven.test.skip=true
 
 # шаг релиза
-FROM openjdk:17-jdk-alpine
+FROM eclipse-temurin:17-jre-alpine
 RUN apk add --no-cache curl
 ARG VERSION=${VERSION}
 WORKDIR /app
