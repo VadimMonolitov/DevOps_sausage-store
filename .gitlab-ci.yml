@@ -24,7 +24,7 @@ deploy:
     - docker compose pull
     - chmod +x ./deploy.sh && ./deploy.sh
     - docker compose up -d backend-report
-    - docker system prune -af
+    - docker builder prune -af
     - docker context use default
     - echo "Deploy completed"
   environment:
